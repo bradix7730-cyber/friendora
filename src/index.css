@@ -1,0 +1,191 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    color: #1e293b;
+    background-color: #f1f5f9;
+  }
+}
+
+.font-handwriting {
+  font-family: 'Caveat', cursive;
+}
+
+/* Custom smooth scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+
+/* ===== Friendora dark theme ===== */
+html.fz-dark { color-scheme: dark; }
+html.fz-dark body { background: #0b1024; color: #e6eaf8; }
+html.fz-dark .bg-white { background-color: #131b38; }
+html.fz-dark .bg-white\/90 { background-color: rgba(19, 27, 56, 0.92); }
+html.fz-dark .bg-slate-50 { background-color: #0b1024; }
+html.fz-dark .bg-slate-100 { background-color: #1a2447; }
+html.fz-dark .hover\:bg-slate-50:hover { background-color: #1a2447; }
+html.fz-dark .hover\:bg-slate-100:hover { background-color: #222d55; }
+html.fz-dark .bg-purple-50 { background-color: #1f1a40; }
+html.fz-dark .hover\:bg-purple-50:hover { background-color: #251f4d; }
+html.fz-dark .bg-purple-100 { background-color: #2a2160; }
+html.fz-dark .hover\:bg-purple-100:hover { background-color: #342a74; }
+html.fz-dark .text-slate-900 { color: #f1f4ff; }
+html.fz-dark .text-slate-800 { color: #e3e8fa; }
+html.fz-dark .text-slate-700 { color: #cdd5f2; }
+html.fz-dark .text-slate-600 { color: #aab4d8; }
+html.fz-dark .text-slate-500 { color: #8e99c2; }
+html.fz-dark .text-slate-400 { color: #6f7aa3; }
+html.fz-dark .text-purple-800 { color: #dcd2ff; }
+html.fz-dark .border-slate-200 { border-color: #263163; }
+html.fz-dark .border-slate-200\/80 { border-color: rgba(38, 49, 99, 0.8); }
+html.fz-dark .border-slate-200\/70 { border-color: rgba(38, 49, 99, 0.7); }
+html.fz-dark .border-slate-100 { border-color: #1d2750; }
+html.fz-dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1d2750; }
+html.fz-dark .shadow-sm,
+html.fz-dark .shadow-xs,
+html.fz-dark .shadow-lg,
+html.fz-dark .shadow-xl { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
+html.fz-dark input,
+html.fz-dark textarea,
+html.fz-dark select { background-color: #0f1732; color: #f1f4ff; border-color: #263163; }
+html.fz-dark input::placeholder,
+html.fz-dark textarea::placeholder { color: #6f7aa3; }
+html.fz-dark ::-webkit-scrollbar-thumb { background: #33407a; }
+
+/* Catch every light background, including ones with opacity or gradients (navbar, sidebar, cards) */
+html.fz-dark [class*="bg-white"],
+html.fz-dark [class*="bg-slate-50"],
+html.fz-dark [class*="bg-slate-100"],
+html.fz-dark [class*="from-white"],
+html.fz-dark [class*="from-slate-50"],
+html.fz-dark [class*="from-purple-50"],
+html.fz-dark [class*="from-indigo-50"],
+html.fz-dark [class*="from-blue-50"],
+html.fz-dark [class*="to-purple-50"],
+html.fz-dark [class*="to-indigo-50"],
+html.fz-dark [class*="to-white"] {
+  background-image: none !important;
+  background-color: #131b38 !important;
+  backdrop-filter: none !important;
+}
+html.fz-dark [class*="bg-slate-50"] { background-color: #0b1024 !important; }
+html.fz-dark header,
+html.fz-dark aside { background-color: #0f1732 !important; }
+html.fz-dark .text-white { color: #f1f4ff; }
+
+/* Page background behind everything */
+html.fz-dark #root,
+html.fz-dark #root > div,
+html.fz-dark .min-h-screen { background-color: #0b1024 !important; }
+
+/* ===== Phone fit ===== */
+html, body { overflow-x: hidden; max-width: 100vw; }
+img, iframe, video { max-width: 100%; }
+@media (max-width: 640px) {
+  header input[placeholder^="Search friends"] { display: none; }
+  header .truncate { display: none; }
+}
+
+
+/* ===== Red, white, and green theme (light background, red and green accents) ===== */
+html.fz-prg body, html.fz-prg #root, html.fz-prg #root > div, html.fz-prg .min-h-screen { background-color: #fffafa !important; }
+html.fz-prg [class*="bg-slate-50"], html.fz-prg [class*="bg-slate-100"] { background-color: #fff3f3 !important; }
+html.fz-prg [class*="bg-purple-600"], html.fz-prg [class*="bg-purple-700"] { background-color: #ce1126 !important; }
+html.fz-prg [class*="from-purple-600"], html.fz-prg [class*="from-purple-500"], html.fz-prg [class*="from-indigo-600"], html.fz-prg [class*="from-indigo-500"] {
+  background-image: linear-gradient(90deg, #ce1126, #007a3d) !important;
+}
+html.fz-prg [class*="to-indigo-600"], html.fz-prg [class*="to-indigo-500"], html.fz-prg [class*="to-purple-600"] { --tw-gradient-to: #007a3d !important; }
+html.fz-prg [class*="bg-purple-50"], html.fz-prg [class*="bg-purple-100"] { background-color: #fdeaea !important; }
+html.fz-prg [class*="border-purple"] { border-color: #f0b3b9 !important; }
+html.fz-prg [class*="text-purple"], html.fz-prg [class*="text-indigo"], html.fz-prg [class*="a78bfa"], html.fz-prg [class*="534AB7"] { color: #ce1126 !important; }
+html.fz-prg [class*="text-emerald"] { color: #007a3d !important; }
+html.fz-prg [class*="bg-emerald-50"] { background-color: #e7f5ec !important; }
+html.fz-prg [class*="bg-rose-50"] { background-color: #fdeaea !important; }
+html.fz-prg .text-white { color: #ffffff; }
+html.fz-prg input:focus, html.fz-prg textarea:focus, html.fz-prg select:focus { border-color: #ce1126 !important; outline-color: #ce1126; }
+
+
+/* ===== Gradient theme: colors flow slowly behind the page, cards are soft white ===== */
+@keyframes fzFlow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@keyframes fzDrift { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(4%, -3%) scale(1.08); } }
+html.fz-gradient body {
+  background: linear-gradient(-45deg, #6d28d9, #db2777, #2563eb, #0891b2);
+  background-size: 400% 400%;
+  animation: fzFlow 16s ease infinite;
+  min-height: 100vh;
+}
+html.fz-gradient #root, html.fz-gradient #root > div, html.fz-gradient .min-h-screen,
+html.fz-gradient [class*="bg-slate-50"], html.fz-gradient [class*="bg-slate-100"] { background-color: transparent !important; }
+html.fz-gradient [class*="bg-white"] { background-color: rgba(255, 255, 255, 0.9) !important; backdrop-filter: blur(10px); }
+
+/* ===== Sunset theme: a soft warm gradient, cards are soft white ===== */
+html.fz-sunset body { background: linear-gradient(135deg, #fde68a 0%, #fb7185 50%, #a855f7 100%); min-height: 100vh; }
+html.fz-sunset #root, html.fz-sunset #root > div, html.fz-sunset .min-h-screen,
+html.fz-sunset [class*="bg-slate-50"], html.fz-sunset [class*="bg-slate-100"] { background-color: transparent !important; }
+html.fz-sunset [class*="bg-white"] { background-color: rgba(255, 255, 255, 0.92) !important; backdrop-filter: blur(8px); }
+
+/* ===== Aurora theme: dark, with soft colored light moving behind the page ===== */
+html.fz-aurora body::before {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(139, 92, 246, 0.45), transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(34, 211, 238, 0.35), transparent 40%),
+    radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.3), transparent 45%);
+  filter: blur(40px);
+  animation: fzDrift 18s ease-in-out infinite alternate;
+}
+html.fz-aurora #root, html.fz-aurora #root > div, html.fz-aurora .min-h-screen { background-color: transparent !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.fz-gradient body, html.fz-aurora body::before { animation: none; }
+}
+
+/* Sidebar sits on the moving background, so give it a soft card behind its menu */
+html.fz-gradient aside, html.fz-sunset aside { background-color: rgba(255, 255, 255, 0.88) !important; border-radius: 1rem; }
+
+html.fz-aurora [class*="bg-slate-50"], html.fz-aurora [class*="bg-slate-100"] { background-color: transparent !important; }
+
+/* Phones: keep the last items of a page above the floating AI Chat button */
+@media (max-width: 767px) { #root { padding-bottom: 5rem; } }
+
+/* Phones: the navbar keeps only what fits on the screen */
+@media (max-width: 767px) {
+  header button:has(.lucide-smartphone) { display: none !important; }
+}
+
+/* ===== My background theme: the user's own image, GIF, or video, with readable cards on top ===== */
+html:not(.fz-custom) .fz-bg-layer { display: none; }
+html.fz-custom body { background: transparent !important; }
+html.fz-custom #root, html.fz-custom #root > div, html.fz-custom .min-h-screen,
+html.fz-custom [class*="bg-slate-50"], html.fz-custom [class*="bg-slate-100"] { background-color: transparent !important; }
+html.fz-custom [class*="bg-white"] { background-color: rgba(15, 23, 42, 0.62) !important; backdrop-filter: blur(10px); }
+html.fz-custom aside, html.fz-custom header { background-color: rgba(15, 23, 42, 0.7) !important; backdrop-filter: blur(10px); }
+
+/* Small phones: the navbar fits the screen */
+@media (max-width: 480px) {
+  header .text-2xl { font-size: 1.15rem; }
+  header .text-3xl { font-size: 1.15rem; }
+  header .gap-3 { gap: 0.25rem; }
+  header .gap-2 { gap: 0.25rem; }
+  header img { width: 2rem; height: 2rem; }
+  header .px-6 { padding-left: 0.5rem; padding-right: 0.5rem; }
+}
