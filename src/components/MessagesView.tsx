@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Send, Camera, Image as ImageIcon, X, Sparkles, Users, Plus, Search } from 'lucide-react';
+import { ArrowLeft, Send, Camera, Image as ImageIcon, X, Sparkles, Users, Plus, Search } from 'lucide-react';
 import { UserProfile } from '../types';
 import { api, errorMessage } from '../utils/api';
 import { compressImage } from '../utils/image';
@@ -52,6 +52,9 @@ interface MessagesViewProps {
   currentUser: UserProfile;
   openThread?: ThreadRef | null;
   onOpened?: () => void;
+  mobileView?: 'list' | 'chat';
+  onBack?: () => void;
+  onChatOpen?: () => void;
 }
 
 const QUICK_PROMPTS = [
@@ -63,8 +66,18 @@ const QUICK_PROMPTS = [
 const POLL_MS = 3000;
 const timeOf = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-export const MessagesView: React.FC<MessagesViewProps> = ({ currentUser, openThread, onOpened }) => {
+export const MessagesView: React.FC<MessagesViewProps> = ({ currentUser, openThread, onOpened, mobileView, onBack, onChatOpen }) => {
   const [thread, setThread] = useState<Thread>({ kind: 'ai' });
+  const firstThreadRun = useRef(true);
+  // Any chat picked on a phone opens the conversation full screen
+  useEffect(() => {
+    if (firstThreadRun.current) {
+      firstThreadRun.current = false;
+      return;
+    }
+    onChatOpen?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [thread]);
   const [friends, setFriends] = useState<Friend[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
   const [chat, setChat] = useState<ChatMessage[]>([]);
@@ -241,9 +254,9 @@ export const MessagesView: React.FC<MessagesViewProps> = ({ currentUser, openThr
 
   return (
     <div className="w-full min-w-0 bg-white rounded-3xl shadow-xs border border-slate-200/80 mb-6 overflow-hidden">
-      <div className="grid grid-cols-1 md:grid-cols-[260px_minmax(0,1fr)] md:h-[640px] w-full">
+      <div className="grid grid-cols-1 md:grid-cols-[260px_minmax(0,1fr)] h-[calc(100dvh-6.5rem)] md:h-[640px] w-full">
         {/* Left: the chat list. Across the top on phones, a column on computers. */}
-        <div className="p-3 flex flex-col min-h-0 min-w-0 md:border-r md:border-slate-200">
+        <div className={`p-3 flex-col min-h-0 min-w-0 md:border-r md:border-slate-200 ${mobileView === 'chat' ? 'hidden md:flex' : 'flex'}`}>
           <div className="flex items-center justify-between px-1 pb-2">
             <h2 className="text-xl font-extrabold text-slate-900">Chats</h2>
             <button type="button" onClick={() => setShowCreate((v) => !v)} aria-label="Create group" className="p-1.5 rounded-full text-purple-600 hover:bg-purple-50 cursor-pointer">
@@ -315,7 +328,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({ currentUser, openThr
             </form>
           )}
 
-          <div className="flex gap-1.5 overflow-x-auto md:flex-col md:overflow-y-auto md:overflow-x-hidden mt-2 pb-1 md:flex-1 md:min-h-0">
+          <div className="flex flex-col gap-1 overflow-y-auto mt-2 pb-1 flex-1 min-h-0">
             <button type="button" onClick={() => setThread({ kind: 'ai' })} className={itemClass(thread.kind === 'ai')}>
               <span className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-600 to-indigo-600 text-white flex items-center justify-center shrink-0">
                 <Sparkles className="w-4 h-4" />
@@ -361,7 +374,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({ currentUser, openThr
 
           {otherGroups.length > 0 && (
             <div className="hidden md:block mt-3 pt-3 border-t border-slate-100">
-              <p className="text-[11px] font-bold text-slate-900 mb-1.5">Groups you can join</p>
+              <p className="text-[11px] font-bold text-slate-900 mb-1.5">Rooms to join</p>
               {otherGroups.map((g) => (
                 <div key={g.id} className="flex items-center justify-between gap-2 py-1.5">
                   <div className="min-w-0">
@@ -378,8 +391,13 @@ export const MessagesView: React.FC<MessagesViewProps> = ({ currentUser, openThr
         </div>
 
         {/* Right: the open conversation */}
-        <div className="flex flex-col min-h-0 min-w-0 p-3">
+        <div className={`flex-col min-h-0 min-w-0 p-3 ${mobileView === 'list' ? 'hidden md:flex' : 'flex'}`}>
           <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
+            {onBack && (
+              <button type="button" onClick={onBack} aria-label="Back to chats" className="md:hidden p-2 -ml-1 rounded-full text-slate-600 hover:bg-slate-100 cursor-pointer">
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+            )}
             {thread.kind === 'ai' ? (
               <span className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-600 to-indigo-600 text-white flex items-center justify-center shrink-0">
                 <Sparkles className="w-4 h-4" />
@@ -397,7 +415,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({ currentUser, openThr
             </div>
           </div>
 
-          <div className="mt-3 p-3 bg-slate-50 rounded-2xl border border-slate-200/70 h-80 md:h-auto md:flex-1 min-h-0 overflow-y-auto flex flex-col gap-2">
+          <div className="mt-3 p-3 bg-slate-50 rounded-2xl border border-slate-200/70 flex-1 min-h-0 overflow-y-auto flex flex-col gap-2">
             {thread.kind === 'ai' && aiMessages.length === 0 && (
               <div className="my-auto space-y-2">
                 <p className="text-xs text-slate-600 text-center">Attach a photo of your assignment or quiz, or pick a prompt:</p>
