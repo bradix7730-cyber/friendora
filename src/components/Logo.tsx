@@ -15,7 +15,7 @@ export const Logo: React.FC<LogoProps> = ({ size = 'md', showTagline = false, cl
     <div className={`flex items-center gap-2 select-none min-w-0 ${className}`}>
       <img src="/friendora-mark.png" alt="" aria-hidden="true" className={`${markSize} object-contain shrink-0`} />
       <div className="flex flex-col min-w-0">
-        <span className={`font-extrabold tracking-tight leading-none text-slate-900 ${wordSize}`}>friendora</span>
+        <span className={`font-extrabold tracking-tight leading-none text-slate-900 ${wordSize}`}>friend<span className="text-violet-500">ora</span></span>
         {showTagline && (
           <span className="text-[10px] sm:text-xs font-semibold text-slate-500 tracking-wide mt-0.5 truncate">
             Social for All • AI for Students

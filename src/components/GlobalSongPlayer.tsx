@@ -16,13 +16,15 @@ interface GlobalSongPlayerProps {
 export const GlobalSongPlayer: React.FC<GlobalSongPlayerProps> = ({ song, userName, autoplayWhen = false }) => {
   const [collapsed, setCollapsed] = useState(true);
   const [fileSong, setFileSong] = useState<string | null>(null);
+  const [linkSong, setLinkSong] = useState<string | null>(null);
   const [needsTap, setNeedsTap] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
 
   // Loads the uploaded song, and reloads it when the user uploads or removes one
   const loadFile = async () => {
     try {
-      const me = await api<{ user: { songFileId: string | null } }>('GET', '/api/me');
+      const me = await api<{ user: { songFileId: string | null; profileSong?: string | null } }>('GET', '/api/me');
+      setLinkSong(me.user.profileSong ?? '');
       if (!me.user.songFileId) {
         setFileSong(null);
         return;
@@ -50,7 +52,8 @@ export const GlobalSongPlayer: React.FC<GlobalSongPlayerProps> = ({ song, userNa
     audioRef.current?.play().then(() => setNeedsTap(false)).catch(() => undefined);
   };
 
-  const embed = !fileSong && song ? parseSongUrl(song) : null;
+  const currentLink = linkSong !== null ? linkSong : song;
+  const embed = !fileSong && currentLink ? parseSongUrl(currentLink) : null;
   if (!fileSong && !embed) return null;
 
   const height = embed ? (embed.provider === 'youtube' ? 120 : embed.embedUrl.includes('/track/') ? 80 : 152) : 0;

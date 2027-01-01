@@ -3,6 +3,7 @@ import { AuthScreen } from './components/AuthScreen';
 import { api, getToken, setToken, ApiError, photoUrl } from './utils/api';
 import { AlbumsView } from './components/AlbumsView';
 import { MarketView } from './components/MarketView';
+import { LibraryView } from './components/LibraryView';
 import { MyBackground } from './components/MyBackground';
 import { 
   Users, 
@@ -336,7 +337,7 @@ function FriendsHubApp() {
       {menuOpen && (
         <div className="fixed inset-0 z-[60] md:hidden">
           <div className="absolute inset-0 bg-black/60" onClick={() => setMenuOpen(false)} />
-          <div className="absolute left-0 top-0 bottom-0 w-72 max-w-[85vw] overflow-y-auto bg-slate-950 p-3 shadow-2xl">
+          <div className="absolute left-0 top-0 bottom-0 w-72 max-w-[85vw] overflow-y-auto fz-drawer bg-slate-950/85 backdrop-blur-md p-3 shadow-2xl">
             <div className="flex items-center justify-between px-1 pb-2">
               <span className="text-sm font-bold text-white">Menu</span>
               <button type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu" className="text-white text-xl leading-none px-2 cursor-pointer">×</button>
@@ -484,7 +485,6 @@ function FriendsHubApp() {
               <ProfileView
                 user={user}
                 posts={posts}
-                onUpdateProfileSong={(url) => saveProfile({ profileSong: url ?? '' })}
                 onUpdateProfile={(patch) => saveProfile(patch)}
                 onUpdateBio={(newBio: string) => saveProfile({ bio: newBio })}
               />
@@ -523,6 +523,7 @@ function FriendsHubApp() {
             {/* VIEW 7: STUDY RESOURCES */}
             {activeTab === 'albums' && <AlbumsView user={user} />}
             {activeTab === 'market' && <MarketView user={user} />}
+            {activeTab === 'library' && <LibraryView />}
 
             {/* VIEW 8: SEARCH */}
             {activeTab === 'search' && (

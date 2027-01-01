@@ -1,21 +1,18 @@
 import React, { useState } from 'react';
-import { Edit3, Check, GraduationCap, Music, X, Camera } from 'lucide-react';
+import {Edit3,Check,GraduationCap,Camera } from 'lucide-react';
 import { UserProfile, Post } from '../types';
 import { FeedPost } from './FeedPost';
 import { AiKeyCard } from './AiKeyCard';
-import { SongUpload } from './SongUpload';
-import { parseSongUrl } from '../utils/songEmbed';
 import { compressImage } from '../utils/image';
 
 interface ProfileViewProps {
   user: UserProfile;
   posts: Post[];
   onUpdateBio: (newBio: string) => void;
-  onUpdateProfileSong: (url: string | undefined) => void;
   onUpdateProfile: (patch: Record<string, string>) => void;
 }
 
-export const ProfileView: React.FC<ProfileViewProps> = ({ user, posts, onUpdateBio, onUpdateProfileSong, onUpdateProfile }) => {
+export const ProfileView: React.FC<ProfileViewProps> = ({ user, posts, onUpdateBio, onUpdateProfile }) => {
   const [nameEditing, setNameEditing] = useState(false);
   const [nameDraft, setNameDraft] = useState(user.name);
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -44,11 +41,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, posts, onUpdateB
   const [isEditing, setIsEditing] = useState(false);
   const [draftBio, setDraftBio] = useState(user.bio);
 
-  const [songEditing, setSongEditing] = useState(false);
-  const [songDraft, setSongDraft] = useState(user.profileSong ?? '');
-  const [songError, setSongError] = useState<string | null>(null);
-
-  const song = user.profileSong ? parseSongUrl(user.profileSong) : null;
   const myPosts = posts.filter((p) => p.author.id === user.id);
 
   const handleEditToggle = () => {
@@ -59,34 +51,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, posts, onUpdateB
       setDraftBio(user.bio);
       setIsEditing(true);
     }
-  };
-
-  const openSongEditor = () => {
-    setSongDraft(user.profileSong ?? '');
-    setSongError(null);
-    setSongEditing((open) => !open);
-  };
-
-  const handleSaveSong = () => {
-    const raw = songDraft.trim();
-    if (!raw) {
-      handleRemoveSong();
-      return;
-    }
-    if (!parseSongUrl(raw)) {
-      setSongError('Paste a Spotify or YouTube link, like open.spotify.com/track/... or youtube.com/watch?v=...');
-      return;
-    }
-    onUpdateProfileSong(raw);
-    setSongEditing(false);
-    setSongError(null);
-  };
-
-  const handleRemoveSong = () => {
-    onUpdateProfileSong(undefined);
-    setSongDraft('');
-    setSongError(null);
-    setSongEditing(false);
   };
 
   return (
@@ -175,68 +139,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, posts, onUpdateB
         </div>
       </div>
 
-      {/* Profile song: plays a Spotify or YouTube link, like the Friendster profile song */}
-      <div className="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-            <Music className="w-4 h-4 text-purple-600" />
-            <span>Profile song</span>
-          </h3>
-          <button
-            type="button"
-            onClick={openSongEditor}
-            className="text-xs font-semibold text-purple-600 hover:underline cursor-pointer"
-          >
-            {songEditing ? 'Cancel' : song ? 'Change song' : 'Add song'}
-          </button>
-        </div>
-
-        {songEditing && (
-          <div className="space-y-2 mb-3">
-            <input
-              type="url"
-              value={songDraft}
-              onChange={(e) => {
-                setSongDraft(e.target.value);
-                setSongError(null);
-              }}
-              placeholder="Paste a Spotify or YouTube link"
-              className="w-full text-xs p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-purple-500"
-            />
-            {songError && <p className="text-[11px] font-medium text-rose-600">{songError}</p>}
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleSaveSong}
-                className="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-purple-600 to-indigo-600 cursor-pointer"
-              >
-                Save song
-              </button>
-              {song && (
-                <button
-                  type="button"
-                  onClick={handleRemoveSong}
-                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 flex items-center gap-1 cursor-pointer"
-                >
-                  <X className="w-3 h-3" />
-                  <span>Remove</span>
-                </button>
-              )}
-            </div>
-            <p className="text-[11px] text-slate-500">
-              Spotify plays the full song only when the visitor is logged in to Spotify. YouTube may show ads.
-            </p>
-          </div>
-        )}
-
-        <p className="text-xs text-slate-500">
-          {song
-            ? 'Playing at the bottom of the screen. It keeps playing when you open other screens.'
-            : 'No song yet. Add a Spotify or YouTube link above.'}
-        </p>
-      </div>
-
-      <SongUpload />
 
       <AiKeyCard />
 

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ThemePicker } from './ThemePicker';
+import { SongSettings } from './SongSettings';
 
 interface SettingItem {
   key: string;
@@ -52,6 +53,10 @@ export const SettingsView: React.FC = () => {
 
       <div className="mb-6">
         <ThemePicker />
+      </div>
+
+      <div className="mb-6">
+        <SongSettings />
       </div>
 
       <div className="space-y-6 mt-4">

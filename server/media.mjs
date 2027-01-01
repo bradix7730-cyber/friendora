@@ -1,6 +1,7 @@
 // Albums (with sharing), photo files, and feed posts.
 import { db, save, newId, saveBlob, loadBlob, deleteBlob } from './store.mjs';
 import { HttpError, isNonEmptyString } from './lib.mjs';
+import { SEED_NOTES } from './library-seed.mjs';
 
 const IMAGE = /^data:image\/(jpeg|png|webp);base64,/;
 const MAX_IMAGE = 1_500_000;
@@ -32,6 +33,8 @@ const canSeePhoto = (photo, uid) => {
   // Kalakal item photos are visible to any logged-in user, so buyers can see them
   if (photo.listingId) return true;
   if (photo.songOf) return true;
+  // Library files are shared with every logged-in user, like Kalakal photos
+  if (photo.libraryOf) return true;
   if (!photo.albumId) return friendIds(photo.ownerId).includes(uid);
   const album = db().albums.find((a) => a.id === photo.albumId);
   return Boolean(album && canSeeAlbum(album, uid));
@@ -363,6 +366,127 @@ const clearSongFile = async ({ user }) => {
   return { ok: true };
 };
 
+// ---------- Library (study materials sorted by subject) ----------
+
+const LIBRARY_CATEGORIES = ['Math', 'English', 'Science', 'History', 'Filipino', 'Computer', 'Other'];
+const LIBRARY_LEVELS = ['Elementary', 'High School', 'College'];
+const LIBRARY_FILE = /^data:(application\/pdf|image\/(?:jpeg|png|webp));base64,[A-Za-z0-9+/=]+$/;
+
+const libraryView = (it, uid) => ({
+  id: it.id,
+  title: it.title,
+  category: it.category,
+  level: it.level || 'College',
+  description: it.description,
+  fileName: it.fileName,
+  fileType: it.fileType,
+  photoId: it.photoId,
+  uploader: brief(userById(it.uploaderId)),
+  mine: it.uploaderId === uid,
+  createdAt: it.createdAt,
+});
+
+const listLibrary = async ({ user, query }) => {
+  const cat = (query.get('category') || '').trim();
+  const level = (query.get('level') || '').trim();
+  // Starter notes come first, then what members uploaded
+  const seeds = SEED_NOTES.map((n) => ({
+    id: n.id,
+    title: n.title,
+    category: n.category,
+    level: n.level,
+    description: n.description,
+    body: n.body,
+    fileName: 'Starter note',
+    fileType: 'text/plain',
+    photoId: null,
+    uploader: { id: 'friendora', name: 'Friendora Library', avatar: '' },
+    mine: false,
+    createdAt: '2027-01-01T00:00:00.000Z',
+    seed: true,
+  }));
+  const uploaded = db().library.slice().reverse().map((it) => libraryView(it, user.id));
+  const items = [...seeds, ...uploaded]
+    .filter((it) => !cat || it.category === cat)
+    .filter((it) => !level || it.level === level);
+  return { categories: LIBRARY_CATEGORIES, levels: LIBRARY_LEVELS, items };
+};
+
+const addLibraryItem = async ({ user, body }) => {
+  const title = isNonEmptyString(body.title, 100) ? body.title.trim() : '';
+  if (title.length < 3) throw new HttpError(400, 'Title must be 3 to 100 characters.');
+  const category = LIBRARY_CATEGORIES.includes(body.category) ? body.category : 'Other';
+  const level = LIBRARY_LEVELS.includes(body.level) ? body.level : 'College';
+  const description = typeof body.description === 'string' ? body.description.trim().slice(0, 500) : '';
+  const fileName = typeof body.fileName === 'string' ? body.fileName.trim().slice(0, 120) : 'file';
+  const file = typeof body.file === 'string' ? body.file : '';
+  if (!LIBRARY_FILE.test(file)) throw new HttpError(400, 'Upload a PDF, JPG, PNG, or WebP file.');
+  if (file.length > 8_000_000) throw new HttpError(400, 'The file is too large. Keep it under about 5 MB.');
+
+  const itemId = newId();
+  const photo = await storePhoto({ ownerId: user.id, albumId: null, image: file, caption: '' });
+  photo.libraryOf = itemId;
+  const item = {
+    id: itemId,
+    uploaderId: user.id,
+    title,
+    category,
+    level,
+    description,
+    fileName,
+    fileType: file.slice(5, file.indexOf(';')),
+    photoId: photo.id,
+    createdAt: new Date().toISOString(),
+  };
+  db().library.push(item);
+  save();
+  return { item: libraryView(item, user.id) };
+};
+
+const deleteLibraryItem = async ({ user, body }) => {
+  const item = db().library.find((it) => it.id === body.itemId);
+  if (!item) throw new HttpError(404, 'Item not found.');
+  if (item.uploaderId !== user.id) throw new HttpError(403, 'Only the uploader can delete this item.');
+  const photo = db().photos.find((x) => x.id === item.photoId);
+  if (photo) await removePhoto(photo);
+  db().library = db().library.filter((it) => it.id !== item.id);
+  save();
+  return { ok: true };
+};
+
+// ---------- Library search (matches what the user types against titles, subjects, and text) ----------
+
+const STOP = new Set(['the', 'a', 'an', 'of', 'and', 'or', 'to', 'in', 'on', 'for', 'about', 'what', 'is', 'are', 'me', 'i', 'want', 'need', 'book', 'books', 'ang', 'ng', 'sa', 'si', 'mga', 'para', 'ko', 'gusto', 'hanap', 'ko', 'with', 'my']);
+
+const allLibraryItems = () => [
+  ...SEED_NOTES.map((n) => ({ id: n.id, title: n.title, category: n.category, level: n.level, description: n.description, body: n.body, fileType: 'text/plain', photoId: null, seed: true, uploader: { id: 'friendora', name: 'Friendora Library', avatar: '' }, mine: false, createdAt: '2027-01-01T00:00:00.000Z' })),
+  ...db().library.slice().reverse().map((it) => ({ ...libraryView(it, null), body: undefined })),
+];
+
+const searchLibrary = async ({ user, query }) => {
+  const q = (query.get('q') || '').trim().toLowerCase();
+  const terms = q.split(/[^a-z0-9ñ]+/).filter((t) => t.length > 1 && !STOP.has(t));
+  if (terms.length === 0) return { results: [] };
+  const scored = allLibraryItems()
+    .map((it) => {
+      const title = it.title.toLowerCase();
+      const meta = `${it.category} ${it.level}`.toLowerCase();
+      const text = `${it.description || ''} ${it.body || ''}`.toLowerCase();
+      let score = 0;
+      for (const t of terms) {
+        if (title.includes(t)) score += 3;
+        if (meta.includes(t)) score += 2;
+        if (text.includes(t)) score += 1;
+      }
+      return { it, score };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 20)
+    .map((x) => ({ ...x.it, mine: x.it.uploader && x.it.uploader.id === user.id }));
+  return { results: scored };
+};
+
 export const mediaRoutes = [
   { method: 'GET', path: '/api/albums', auth: true, fn: listAlbums },
   { method: 'POST', path: '/api/albums', auth: true, fn: createAlbum },
@@ -379,6 +503,10 @@ export const mediaRoutes = [
   { method: 'POST', path: '/api/me/background/delete', auth: true, fn: clearBackground },
   { method: 'POST', path: '/api/me/song-file', auth: true, fn: setSongFile },
   { method: 'POST', path: '/api/me/song-file/delete', auth: true, fn: clearSongFile },
+  { method: 'GET', path: '/api/library/search', auth: true, fn: searchLibrary },
+  { method: 'GET', path: '/api/library', auth: true, fn: listLibrary },
+  { method: 'POST', path: '/api/library', auth: true, fn: addLibraryItem },
+  { method: 'POST', path: '/api/library/delete', auth: true, fn: deleteLibraryItem },
   { method: 'GET', path: '/api/market', auth: true, fn: listMarket },
   { method: 'POST', path: '/api/market', auth: true, fn: createListing },
   { method: 'POST', path: '/api/market/status', auth: true, fn: setListingStatus },

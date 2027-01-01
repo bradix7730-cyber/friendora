@@ -3,6 +3,8 @@
 //   AI_PROVIDER=anthropic  -> Claude API (paid, for the final project). Uses ANTHROPIC_API_KEY.
 import { HttpError, isNonEmptyString, clampCount, extractJson, validateQuiz, buildQuizPrompt } from './lib.mjs';
 import { userAiKey } from './social.mjs';
+import { db } from './store.mjs';
+import { SEED_NOTES } from './library-seed.mjs';
 
 const ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY;
 const ANTHROPIC_MODEL = process.env.AI_MODEL || 'claude-haiku-5-5';
@@ -180,6 +182,20 @@ The student sent a photo of an assignment, quiz, or notes. Teach them: name the 
 };
 
 export const aiRoutes = [
+  { method: 'POST', path: '/api/ai/library-search', auth: true, fn: async ({ user, body }) => {
+      const query = typeof body.query === 'string' ? body.query.trim().slice(0, 200) : '';
+      if (!query) throw new HttpError(400, 'Type the book or topic you are looking for.');
+      const catalog = [
+        ...SEED_NOTES.map((n) => `${n.level} | ${n.category} | ${n.title}: ${n.description}`),
+        ...db().library.map((it) => `${it.level || 'College'} | ${it.category} | ${it.title}: ${it.description || ''}`),
+      ].slice(0, 80).join('\n');
+      const answer = await callModel(user, {
+        system: 'You help Filipino students find study materials. Recommend ONLY items from the catalog. If nothing fits, say so and suggest a better search word. Answer in 3 to 5 short sentences, in the same language as the student.',
+        prompt: `The student is looking for: ${query}\n\nCatalog (level | subject | title: description):\n${catalog}\n\nWhich catalog items fit best, and why?`,
+        maxTokens: 400,
+      });
+      return { answer };
+    } },
   { method: 'POST', path: '/api/ai/vision', auth: true, fn: vision },
   { method: 'POST', path: '/api/ai/chat', auth: true, fn: chat },
   { method: 'POST', path: '/api/ai/summarize', auth: true, fn: summarize },

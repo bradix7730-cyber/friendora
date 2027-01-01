@@ -1,4 +1,4 @@
-import { UserRound, UsersRound, MessageCircle, Images, ArrowLeftRight } from 'lucide-react';
+import { UserRound, UsersRound, MessageCircle, Images, ArrowLeftRight, Library } from 'lucide-react';
 import React from 'react';
 import {
   Home,
@@ -31,6 +31,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'ai-tools', label: 'AI Study Tools', icon: Sparkles, tile: 'from-violet-500 to-fuchsia-600', badge: 'New', badgeColor: 'bg-purple-600 text-white' },
     { id: 'search', label: 'Search', icon: Search, tile: 'from-cyan-500 to-blue-500' },
     { id: 'assignments', label: 'Assignments', icon: CalendarCheck, tile: 'from-lime-500 to-green-600' },
+    { id: 'library', label: 'Library', icon: Library, tile: 'from-teal-500 to-cyan-600' },
     { id: 'albums', label: 'Albums', icon: Images, tile: 'from-rose-500 to-pink-600' },
     { id: 'market', label: 'Swapify', icon: ArrowLeftRight, tile: 'from-indigo-500 to-purple-600' },
     { id: 'settings', label: 'Settings', icon: Settings, tile: 'from-slate-500 to-slate-700' },

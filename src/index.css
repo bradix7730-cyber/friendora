@@ -189,3 +189,15 @@ html.fz-custom aside, html.fz-custom header { background-color: rgba(15, 23, 42,
   header img { width: 2rem; height: 2rem; }
   header .px-6 { padding-left: 0.5rem; padding-right: 0.5rem; }
 }
+
+/* Menu drawer: see-through in light, dark, and gradient themes */
+.fz-drawer aside { background: transparent !important; border: 0 !important; }
+html:not(.fz-dark):not(.fz-custom):not(.fz-gradient) .fz-drawer,
+html.fz-gradient .fz-drawer { background-color: rgba(255, 255, 255, 0.82) !important; }
+html:not(.fz-dark):not(.fz-custom):not(.fz-gradient) .fz-drawer,
+html.fz-gradient .fz-drawer { color: #0f172a; }
+html:not(.fz-dark):not(.fz-custom):not(.fz-gradient) .fz-drawer span,
+html.fz-gradient .fz-drawer span { color: #1e293b; }
+html:not(.fz-dark):not(.fz-custom):not(.fz-gradient) .fz-drawer .text-white,
+html.fz-gradient .fz-drawer .text-white { color: #0f172a !important; }
+html.fz-dark .fz-drawer, html.fz-custom .fz-drawer { background-color: rgba(15, 23, 42, 0.78) !important; }
