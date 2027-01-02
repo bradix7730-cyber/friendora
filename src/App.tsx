@@ -5,6 +5,7 @@ import { AlbumsView } from './components/AlbumsView';
 import { MarketView } from './components/MarketView';
 import { LibraryView } from './components/LibraryView';
 import { ReelsView } from './components/ReelsView';
+import { MeetingRoom } from './components/MeetingRoom';
 import { MyBackground } from './components/MyBackground';
 import { 
   Users, 
@@ -526,6 +527,7 @@ function FriendsHubApp() {
             {activeTab === 'market' && <MarketView user={user} />}
             {activeTab === 'library' && <LibraryView />}
             {activeTab === 'reels' && <ReelsView user={user} />}
+            {activeTab === 'meet' && <MeetingRoom user={user} />}
 
             {/* VIEW 8: SEARCH */}
             {activeTab === 'search' && (

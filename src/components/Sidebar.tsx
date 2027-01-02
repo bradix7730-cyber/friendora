@@ -32,6 +32,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'search', label: 'Search', icon: Search, tile: 'from-cyan-500 to-blue-500' },
     { id: 'assignments', label: 'Assignments', icon: CalendarCheck, tile: 'from-lime-500 to-green-600' },
     { id: 'reels', label: 'Reels', icon: Video, tile: 'from-pink-500 to-red-600' },
+    { id: 'meet', label: 'Meet', icon: UsersRound, tile: 'from-teal-500 to-cyan-600' },
     { id: 'library', label: 'Library', icon: Library, tile: 'from-teal-500 to-cyan-600' },
     { id: 'albums', label: 'Albums', icon: Images, tile: 'from-rose-500 to-pink-600' },
     { id: 'market', label: 'Swapify', icon: ArrowLeftRight, tile: 'from-indigo-500 to-purple-600' },
