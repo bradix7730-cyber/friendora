@@ -11,6 +11,8 @@
     "test:server": "node server/test-lib.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
     "jsqr": "^1.4.0",
     "lucide-react": "0.383.0",
     "qrcode": "^1.5.4",
@@ -18,6 +20,7 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
     "@tailwindcss/vite": "^4.0.0",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^18.3.0",
