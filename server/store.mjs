@@ -14,7 +14,7 @@ const PIPELINE = REMOTE
   ? `${TURSO_URL.replace(/^libsql:\/\//, 'https://').replace(/\/$/, '')}/v2/pipeline`
   : '';
 
-const emptyState = () => ({ users: [], friendships: [], messages: [], sessions: {}, groups: [], stories: [], albums: [], photos: [], posts: [], listings: [], library: [] });
+const emptyState = () => ({ users: [], friendships: [], messages: [], sessions: {}, groups: [], stories: [], albums: [], photos: [], posts: [], listings: [], library: [], reels: [] });
 const textArg = (value) => ({ type: 'text', value });
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

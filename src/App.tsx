@@ -4,6 +4,7 @@ import { api, getToken, setToken, ApiError, photoUrl } from './utils/api';
 import { AlbumsView } from './components/AlbumsView';
 import { MarketView } from './components/MarketView';
 import { LibraryView } from './components/LibraryView';
+import { ReelsView } from './components/ReelsView';
 import { MyBackground } from './components/MyBackground';
 import { 
   Users, 
@@ -524,6 +525,7 @@ function FriendsHubApp() {
             {activeTab === 'albums' && <AlbumsView user={user} />}
             {activeTab === 'market' && <MarketView user={user} />}
             {activeTab === 'library' && <LibraryView />}
+            {activeTab === 'reels' && <ReelsView user={user} />}
 
             {/* VIEW 8: SEARCH */}
             {activeTab === 'search' && (

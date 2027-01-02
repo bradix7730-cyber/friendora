@@ -35,6 +35,8 @@ const canSeePhoto = (photo, uid) => {
   if (photo.songOf) return true;
   // Library files are shared with every logged-in user, like Kalakal photos
   if (photo.libraryOf) return true;
+  // Reel videos are shown to every logged-in user
+  if (photo.reelOf) return true;
   if (!photo.albumId) return friendIds(photo.ownerId).includes(uid);
   const album = db().albums.find((a) => a.id === photo.albumId);
   return Boolean(album && canSeeAlbum(album, uid));
@@ -487,6 +489,81 @@ const searchLibrary = async ({ user, query }) => {
   return { results: scored };
 };
 
+// ---------- Reels (short videos) ----------
+
+const REEL_VIDEO = /^data:(video\/(?:mp4|webm));base64,[A-Za-z0-9+/=]+$/;
+
+const reelView = (r, uid) => ({
+  id: r.id,
+  caption: r.caption,
+  videoId: r.videoId,
+  author: brief(userById(r.authorId)),
+  mine: r.authorId === uid,
+  likes: r.likes.length,
+  liked: r.likes.includes(uid),
+  comments: r.comments.slice(-50),
+  views: r.views,
+  createdAt: r.createdAt,
+});
+
+const listReels = async ({ user }) => ({
+  reels: db().reels.slice().reverse().slice(0, 30).map((r) => reelView(r, user.id)),
+});
+
+const addReel = async ({ user, body }) => {
+  const caption = typeof body.caption === 'string' ? body.caption.trim().slice(0, 300) : '';
+  const video = typeof body.video === 'string' ? body.video : '';
+  if (!REEL_VIDEO.test(video)) throw new HttpError(400, 'Upload an MP4 or WebM video.');
+  if (video.length > 8_000_000) throw new HttpError(400, 'The video is too large. Keep it under about 5 MB, or a short clip.');
+  const reelId = newId();
+  const photo = await storePhoto({ ownerId: user.id, albumId: null, image: video, caption: '' });
+  photo.reelOf = reelId;
+  const reel = { id: reelId, authorId: user.id, caption, videoId: photo.id, likes: [], comments: [], views: 0, createdAt: new Date().toISOString() };
+  db().reels.push(reel);
+  save();
+  return { reel: reelView(reel, user.id) };
+};
+
+const findReel = (id) => db().reels.find((r) => r.id === id);
+
+const likeReel = async ({ user, body }) => {
+  const reel = findReel(body.reelId);
+  if (!reel) throw new HttpError(404, 'Reel not found.');
+  if (reel.likes.includes(user.id)) reel.likes = reel.likes.filter((id) => id !== user.id);
+  else reel.likes.push(user.id);
+  save();
+  return { reel: reelView(reel, user.id) };
+};
+
+const countReelView = async ({ user, body }) => {
+  const reel = findReel(body.reelId);
+  if (!reel) throw new HttpError(404, 'Reel not found.');
+  reel.views += 1;
+  save();
+  return { views: reel.views, mine: user.id === reel.authorId };
+};
+
+const commentReel = async ({ user, body }) => {
+  const reel = findReel(body.reelId);
+  if (!reel) throw new HttpError(404, 'Reel not found.');
+  const text = typeof body.text === 'string' ? body.text.trim() : '';
+  if (text.length < 1 || text.length > 300) throw new HttpError(400, 'Write a comment of up to 300 characters.');
+  reel.comments.push({ id: newId(), userId: user.id, name: user.name, text, createdAt: new Date().toISOString() });
+  save();
+  return { reel: reelView(reel, user.id) };
+};
+
+const deleteReel = async ({ user, body }) => {
+  const reel = findReel(body.reelId);
+  if (!reel) throw new HttpError(404, 'Reel not found.');
+  if (reel.authorId !== user.id) throw new HttpError(403, 'Only the creator can delete this reel.');
+  const photo = db().photos.find((x) => x.id === reel.videoId);
+  if (photo) await removePhoto(photo);
+  db().reels = db().reels.filter((r) => r.id !== reel.id);
+  save();
+  return { ok: true };
+};
+
 export const mediaRoutes = [
   { method: 'GET', path: '/api/albums', auth: true, fn: listAlbums },
   { method: 'POST', path: '/api/albums', auth: true, fn: createAlbum },
@@ -503,6 +580,12 @@ export const mediaRoutes = [
   { method: 'POST', path: '/api/me/background/delete', auth: true, fn: clearBackground },
   { method: 'POST', path: '/api/me/song-file', auth: true, fn: setSongFile },
   { method: 'POST', path: '/api/me/song-file/delete', auth: true, fn: clearSongFile },
+  { method: 'GET', path: '/api/reels', auth: true, fn: listReels },
+  { method: 'POST', path: '/api/reels', auth: true, fn: addReel },
+  { method: 'POST', path: '/api/reels/like', auth: true, fn: likeReel },
+  { method: 'POST', path: '/api/reels/view', auth: true, fn: countReelView },
+  { method: 'POST', path: '/api/reels/comment', auth: true, fn: commentReel },
+  { method: 'POST', path: '/api/reels/delete', auth: true, fn: deleteReel },
   { method: 'GET', path: '/api/library/search', auth: true, fn: searchLibrary },
   { method: 'GET', path: '/api/library', auth: true, fn: listLibrary },
   { method: 'POST', path: '/api/library', auth: true, fn: addLibraryItem },

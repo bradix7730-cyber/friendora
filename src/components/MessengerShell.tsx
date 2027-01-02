@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Menu, MessageSquare, Settings, X, MessagesSquare, LogOut, Users, Bell, QrCode, ChevronRight } from 'lucide-react';
+import { Menu, MessageSquare, Settings, X, MessagesSquare, LogOut, Users, Bell, QrCode, ChevronRight, ScanLine } from 'lucide-react';
+import { StudyScanner } from './StudyScanner';
 import { UserProfile } from '../types';
 import { MessagesView } from './MessagesView';
 import { NotificationCenter, ThreadRef } from './NotificationCenter';
 import { AiKeyCard } from './AiKeyCard';
+import { ImageCard } from './ImageCard';
 import { StudyFriends } from './StudyFriends';
 import { StudyQR } from './StudyQR';
 import { api } from '../utils/api';
@@ -14,7 +16,7 @@ interface MessengerShellProps {
   onLogout: () => void;
 }
 
-type Tab = 'chats' | 'friends' | 'alerts' | 'menu';
+type Tab = 'chats' | 'friends' | 'scan' | 'alerts' | 'menu';
 
 // Alerts tab: new messages, group messages, and friend requests in one list
 const AlertsPanel: React.FC<{ onOpen: (t: ThreadRef) => void }> = ({ onOpen }) => {
@@ -62,6 +64,7 @@ const AlertsPanel: React.FC<{ onOpen: (t: ThreadRef) => void }> = ({ onOpen }) =
 const TABS: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'chats', label: 'Chats', icon: MessagesSquare },
   { id: 'friends', label: 'Friends', icon: Users },
+  { id: 'scan', label: 'Scan', icon: ScanLine },
   { id: 'alerts', label: 'Alerts', icon: Bell },
   { id: 'menu', label: 'Menu', icon: Menu },
 ];
@@ -73,6 +76,7 @@ export const MessengerShell: React.FC<MessengerShellProps> = ({ user, onLogout }
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
 
   // StudyHub Chat always uses its own dark look
   useEffect(() => {
@@ -117,7 +121,7 @@ export const MessengerShell: React.FC<MessengerShellProps> = ({ user, onLogout }
               onBack={() => setView('list')}
             />
           )}
-          {tab === 'friends' && <StudyFriends onOpenChat={openChat} onShowQR={() => setQrOpen(true)} />}
+          {tab === 'friends' && <StudyFriends onOpenChat={openChat} onShowQR={() => setQrOpen(true)} onScan={() => setScanOpen(true)} />}
           {tab === 'alerts' && <AlertsPanel onOpen={openChat} />}
           {tab === 'menu' && (
             <div className="space-y-4">
@@ -144,7 +148,7 @@ export const MessengerShell: React.FC<MessengerShellProps> = ({ user, onLogout }
       {/* Bottom tabs */}
       {showNav && (
         <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-white/10 bg-slate-950/95 backdrop-blur pb-[env(safe-area-inset-bottom,0px)]">
-          <div className="max-w-2xl mx-auto grid grid-cols-4">
+          <div className="max-w-2xl mx-auto grid grid-cols-5">
             {TABS.map((t) => {
               const Icon = t.icon;
               const active = tab === t.id;
@@ -153,6 +157,11 @@ export const MessengerShell: React.FC<MessengerShellProps> = ({ user, onLogout }
                   key={t.id}
                   type="button"
                   onClick={() => {
+                    // Scan opens the camera over the screen, and does not change the tab
+                    if (t.id === 'scan') {
+                      setScanOpen(true);
+                      return;
+                    }
                     setTab(t.id);
                     if (t.id === 'chats') setView('list');
                   }}
@@ -191,6 +200,9 @@ export const MessengerShell: React.FC<MessengerShellProps> = ({ user, onLogout }
         </div>
       )}
 
+      {/* Scan a StudyHub QR code with the camera */}
+      {scanOpen && <StudyScanner onClose={() => setScanOpen(false)} onOpenChat={openChat} />}
+
       {/* My QR code */}
       {qrOpen && <StudyQR onClose={() => setQrOpen(false)} />}
 
@@ -203,6 +215,7 @@ export const MessengerShell: React.FC<MessengerShellProps> = ({ user, onLogout }
               <button type="button" onClick={() => setSettingsOpen(false)} aria-label="Close settings" className="text-slate-300 cursor-pointer"><X className="w-5 h-5" /></button>
             </div>
             <AiKeyCard />
+            <ImageCard />
             <div className="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70">
               <p className="text-xs text-slate-500 mb-3">Signed in as {user.name}</p>
               <button type="button" onClick={onLogout} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold text-rose-600 bg-rose-50 cursor-pointer">

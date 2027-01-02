@@ -78,6 +78,7 @@ const ownProfile = (u) => ({
   status: 'online',
   friendsCount: friendIds(u.id).length,
   aiKeySaved: Boolean(u.aiKeyEnc),
+  imageKeySaved: Boolean(u.imageKeyEnc),
   backgroundId: u.backgroundId ?? null,
   songFileId: u.songFileId ?? null,
   aiProvider: u.aiKeyEnc ? (u.aiProvider || 'gemini') : null,

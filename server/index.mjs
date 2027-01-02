@@ -10,12 +10,13 @@ import { DATA_PATH } from './store.mjs';
 import { socialRoutes, sessionUser } from './social.mjs';
 import { aiRoutes, aiStatus } from './ai.mjs';
 import { mediaRoutes } from './media.mjs';
+import { imageRoutes } from './imagegen.mjs';
 import { corsHeaders, securityHeaders, contentSecurityPolicy, allowRequest } from './security.mjs';
 
 const PORT = Number(process.env.PORT || 8787);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.resolve(here, '..', 'dist');
-const routes = [...socialRoutes, ...mediaRoutes, ...aiRoutes];
+const routes = [...socialRoutes, ...mediaRoutes, ...aiRoutes, ...imageRoutes];
 
 
 function matchRoute(method, pathname) {

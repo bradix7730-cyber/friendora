@@ -22,7 +22,7 @@ const FALLBACK = (process.env.AI_FALLBACK !== undefined
   ? process.env.AI_FALLBACK
   : (GEMINI_KEY && ANTHROPIC_KEY ? 'anthropic' : '')).toLowerCase();
 
-const SYSTEM_PROMPT = `You are the AI Study Assistant inside friendsHub, a workspace for university students.
+const SYSTEM_PROMPT = `You are the AI Study Assistant inside Friendora, a workspace for university students.
 Explain things clearly and simply. Use short paragraphs or short lists when they help, and give a quick example when it makes a concept easier.
 Reply in the language the student writes in (English or Tagalog).`;
 

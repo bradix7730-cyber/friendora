@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { UserPlus, Check, X, MessageSquare, QrCode, Search } from 'lucide-react';
+import { UserPlus, Check, X, MessageSquare, QrCode, Search, ScanLine } from 'lucide-react';
 import { api, errorMessage } from '../utils/api';
 import { ThreadRef } from './NotificationCenter';
 
@@ -8,7 +8,7 @@ interface Person { id: string; name: string; handle: string; avatar: string; rel
 interface Request { id: string; from: { id: string; name: string; avatar: string } | null }
 
 // Friends tab: your friends, requests, and adding someone by handle
-export const StudyFriends: React.FC<{ onOpenChat: (t: ThreadRef) => void; onShowQR: () => void }> = ({ onOpenChat, onShowQR }) => {
+export const StudyFriends: React.FC<{ onOpenChat: (t: ThreadRef) => void; onShowQR: () => void; onScan?: () => void }> = ({ onOpenChat, onShowQR, onScan }) => {
   const [friends, setFriends] = useState<Friend[]>([]);
   const [requests, setRequests] = useState<Request[]>([]);
   const [query, setQuery] = useState('');
@@ -61,9 +61,16 @@ export const StudyFriends: React.FC<{ onOpenChat: (t: ThreadRef) => void; onShow
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-extrabold text-white">Friends</h2>
-        <button type="button" onClick={onShowQR} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-violet-200 bg-violet-500/20 cursor-pointer">
-          <QrCode className="w-4 h-4" /> My QR
-        </button>
+        <div className="flex gap-2">
+          {onScan && (
+            <button type="button" onClick={onScan} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-violet-200 bg-violet-500/20 cursor-pointer">
+              <ScanLine className="w-4 h-4" /> Scan
+            </button>
+          )}
+          <button type="button" onClick={onShowQR} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-violet-200 bg-violet-500/20 cursor-pointer">
+            <QrCode className="w-4 h-4" /> My QR
+          </button>
+        </div>
       </div>
 
       <div className="relative">

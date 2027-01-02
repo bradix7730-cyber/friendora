@@ -3,6 +3,7 @@ import {Edit3,Check,GraduationCap,Camera } from 'lucide-react';
 import { UserProfile, Post } from '../types';
 import { FeedPost } from './FeedPost';
 import { AiKeyCard } from './AiKeyCard';
+import { ImageCard } from './ImageCard';
 import { compressImage } from '../utils/image';
 
 interface ProfileViewProps {
@@ -141,6 +142,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, posts, onUpdateB
 
 
       <AiKeyCard />
+      <ImageCard />
 
       <div>
         <h3 className="text-sm font-bold text-slate-900 mb-3">Your posts</h3>
